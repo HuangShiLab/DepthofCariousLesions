@@ -1,0 +1,927 @@
+---
+title: "Lu Dental Caries Microbiome: Disease Markers and the Spatial Depth Gradient"
+subtitle: "A nested analysis of single-tooth caries-progression sampling"
+date: "`r format(Sys.Date(), '%Y-%m-%d')`"
+output:
+  pdf_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+    fig_caption: true
+    latex_engine: xelatex
+geometry: margin=2.2cm
+params:
+  data_dir: "../Data"
+  abundance_file: "LU_merged_abundance_table_species.txt"
+  metadata_file: "metadata.txt"
+  out_dir: "../Results/rerun/Tables"
+  prev_cutoff: 0.10
+  nperm: 999
+  ntree: 999
+  seed: 1
+header-includes:
+  - \usepackage{booktabs}
+  - \usepackage{longtable}
+  - \usepackage{array}
+  - \usepackage{multirow}
+  - \usepackage{wrapfig}
+  - \usepackage{float}
+  - \usepackage{colortbl}
+  - \usepackage{pdflscape}
+  - \usepackage{tabu}
+  - \usepackage{threeparttable}
+  - \usepackage{threeparttablex}
+  - \usepackage[normalem]{ulem}
+  - \usepackage{makecell}
+  - \usepackage{xcolor}
+  - \floatplacement{figure}{H}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
+                      fig.align = "center", fig.pos = "H", dev = "pdf", dpi = 300)
+options(knitr.kable.NA = "")
+suppressPackageStartupMessages({
+  library(vegan); library(crossRanger); library(dplyr); library(tidyr)
+  library(tibble); library(ggplot2); library(ggpubr); library(RColorBrewer)
+  library(reshape2); library(pheatmap); library(knitr); library(kableExtra)
+  library(scales); library(stringr); library(forcats); library(patchwork)
+})
+set.seed(params$seed)
+foreach::registerDoSEQ()
+theme_set(theme_bw(base_size = 11))
+dir.create(params$out_dir, showWarnings = FALSE, recursive = TRUE)
+
+nice_table <- function(df, caption = NULL, digits = 3, longtable = FALSE,
+                       scale_down = FALSE, font_size = 9, align = NULL,
+                       landscape = FALSE) {
+  k <- kbl(df, booktabs = TRUE, longtable = longtable, caption = caption,
+           digits = digits, linesep = "", align = align, format = "latex",
+           row.names = FALSE)
+  lo <- c("striped", "hold_position"); if (longtable) lo <- c(lo, "repeat_header")
+  if (scale_down && !longtable) lo <- c(lo, "scale_down")
+  out <- kable_styling(k, latex_options = lo, font_size = font_size, full_width = FALSE)
+  if (landscape) out <- kableExtra::landscape(out)
+  out
+}
+
+## colour palettes
+dx_levels <- c("Control_Tooth","Deep_Caries","Reversible_Pulpitis","Irreversible_Pulpitis")
+dz_levels <- c("Deep_Caries","Reversible_Pulpitis","Irreversible_Pulpitis")
+depth_levels <- c("Enamel_Layer","Dentin_Layer","Near_Pulp_Layer","Pulp_Layer")
+dx_cols    <- setNames(c("#1B9E77","#D95F02","#7570B3","#E7298A"), dx_levels)
+depth_cols <- setNames(c("#FEE6CE","#FDAE6B","#E6550D","#A63603"), depth_levels)  # shallow->deep
+```
+
+```{r import-clean}
+## ---------- import ----------
+ab <- read.delim(file.path(params$data_dir, params$abundance_file), sep = "\t",
+                 skip = 1, check.names = FALSE, stringsAsFactors = FALSE, quote = "")
+colnames(ab) <- trimws(gsub("\r", "", colnames(ab)))
+ab[[1]] <- trimws(gsub("\r", "", ab[[1]])); rownames(ab) <- ab[[1]]; ab[[1]] <- NULL
+n_other <- sum(rownames(ab) %in% c("Others","UNCLASSIFIED"))
+ab <- ab[!rownames(ab) %in% c("Others","UNCLASSIFIED"), , drop = FALSE]
+ab[] <- lapply(ab, function(x) suppressWarnings(as.numeric(x))); ab[is.na(ab)] <- 0
+
+meta_raw <- read.delim(file.path(params$data_dir, params$metadata_file), sep = "\t",
+                       check.names = FALSE, stringsAsFactors = FALSE, quote = "")
+colnames(meta_raw) <- trimws(gsub("\r", "", colnames(meta_raw)))
+meta_raw[] <- lapply(meta_raw, function(x) trimws(gsub("\r", "", as.character(x))))
+meta_raw[] <- lapply(meta_raw, function(x) ifelse(x %in% c("","NA","na","N/A"), NA, x))
+
+## ---------- sample matching ----------
+no_meta  <- setdiff(colnames(ab), meta_raw$Sample_id)
+shared   <- intersect(colnames(ab), meta_raw$Sample_id)
+write.csv(data.frame(Sample_id = no_meta, Issue = "abundance_only_no_metadata"),
+          file.path(params$out_dir, "unmatched_samples.csv"), row.names = FALSE)
+meta <- meta_raw[match(shared, meta_raw$Sample_id), ]; rownames(meta) <- meta$Sample_id
+ab2  <- ab[, shared, drop = FALSE]
+ab2  <- sweep(ab2, 2, colSums(ab2), "/") * 100; ab2[is.na(ab2)] <- 0
+spec <- t(as.matrix(ab2)); spec <- spec[, colSums(spec) > 0, drop = FALSE]
+
+## ---------- derived / cleaned metadata fields ----------
+meta$Diagnosis <- factor(meta$Diagnosis, levels = dx_levels)
+meta$Sampling_Location <- factor(meta$Sampling_Location, levels = depth_levels)
+meta$depth_rank <- as.integer(meta$Sampling_Location)          # 1=Enamel .. 4=Pulp
+meta$is_control <- meta$Diagnosis == "Control_Tooth"
+num <- function(x) suppressWarnings(as.numeric(x))
+meta$Age  <- num(meta$Age); meta$DMFT <- num(meta$DMFT)
+meta$EPT  <- num(meta$`Electric_pulp_test`); meta$EPT_ctrl <- num(meta$Control_tooth_EPT)
+meta$EPT_diff <- meta$EPT - meta$EPT_ctrl                      # diseased - healthy reference
+meta$Probing_num <- num(meta$Probing)                         # text levels -> NA
+meta$Gender <- factor(meta$Gender)
+## tidy a free-text clinical field (3rd level -> short label)
+meta$Pain_hotcold <- ifelse(meta$Pain_to_hot_cold__stimuli == "Sensitivity to sweets and acids",
+                            "Sweet/acid only", meta$Pain_to_hot_cold__stimuli)
+
+## ---------- patient-level table (host-constant variables) ----------
+host_const <- c("hostid","Diagnosis_dz","Gender","Age","DMFT","Smooking",
+                "Spontaneous_Pain","Nocturnal_pain","Pain_hotcold","Cold_test","Percussion",
+                "Probing","EPT","EPT_ctrl","EPT_diff","infiltration_anesthesia",
+                "painkiller_tablet","anti_inflammatory_medication")
+dz_dx <- meta %>% filter(!is_control) %>% distinct(hostid, Diagnosis) %>%
+  rename(Diagnosis_dz = Diagnosis)
+patient <- meta %>% left_join(dz_dx, by = "hostid") %>%
+  distinct(hostid, .keep_all = TRUE)
+patient$Diagnosis_dz <- factor(patient$Diagnosis_dz, levels = dz_levels)
+
+## ---------- diseased-only objects (for depth analyses) ----------
+dz_i   <- !meta$is_control
+spec_dz <- spec[dz_i, , drop = FALSE]
+meta_dz <- droplevels(meta[dz_i, ])
+
+## ---------- tooth-level profiles (independent unit for between-subject tests) ----------
+## diseased tooth = mean profile across its depth layers; control = its single sample
+agg_dz <- rowsum(spec_dz, meta_dz$hostid); agg_dz <- sweep(agg_dz, 1, rowSums(agg_dz), "/")*100
+dz_tmeta <- meta_dz[!duplicated(meta_dz$hostid), ]; rownames(dz_tmeta) <- dz_tmeta$hostid
+dz_tmeta <- dz_tmeta[rownames(agg_dz), ]
+ctrl_i <- meta$is_control
+tooth_spec <- rbind(spec[ctrl_i, , drop = FALSE], agg_dz)
+tooth_dx   <- factor(c(as.character(meta$Diagnosis[ctrl_i]),
+                       as.character(dz_tmeta$Diagnosis)), levels = dx_levels)
+tooth_host <- c(meta$hostid[ctrl_i], dz_tmeta$hostid)
+names(tooth_dx) <- rownames(tooth_spec)
+```
+
+\newpage
+
+# Executive summary
+
+```{r exec-numbers}
+n_patients <- n_distinct(meta$hostid)
+dz_tab <- table(droplevels(dz_tmeta$Diagnosis))
+n_ctrl <- sum(ctrl_i)
+```
+
+This report analyses **`r ncol(spec)` MetaPhlAn species profiles** from
+**`r n_patients` patients** against the clinical metadata, then targets the two
+study questions. The sampling design is **nested**: for each patient a single
+diseased tooth was sampled along a depth gradient
+(Enamel $\rightarrow$ Dentin $\rightarrow$ Near-pulp $\rightarrow$ Pulp), and
+in `r n_ctrl` patients a contralateral **healthy control tooth** was also
+sampled. The four depth layers of one tooth are therefore **not independent**,
+and every analysis below treats the patient (`hostid`) as the unit of
+replication where between-subject comparisons are made.
+
+**Sample QC.** `r if(length(no_meta)) paste(no_meta, collapse=', ') else 'No samples'`
+lacked metadata and `r if(length(no_meta)) 'was' else 'were'` excluded; the file
+also required CRLF and whitespace cleaning (Section 2).
+
+**Goal 1 — microbial markers of disease state.**
+
+* Healthy vs. diseased teeth are **strongly separable** (tooth-level PERMANOVA,
+  see Goal 1) — the dominant axis of variation is disease *presence*.
+* Among the three disease severities (Deep Caries, Reversible, Irreversible),
+  separation is **weak at the whole-tooth level**: PERMANOVA on independent
+  per-tooth profiles is not significant and no single species survives multiple-
+  testing correction. A Random-Forest classifier nonetheless flags
+  **Irreversible Pulpitis** as moderately identifiable (one-vs-rest AUROC
+  $\approx$ 0.75). Markers of *severity* are thus subtle, not categorical.
+
+**Goal 2 — spatial depth gradient.**
+
+* Community composition shifts **significantly along tooth depth** within
+  diseased teeth (host-restricted PERMANOVA, p = `r params$nperm`-perm).
+  Dissimilarity from the patient's own healthy tooth **increases monotonically**
+  from enamel to pulp.
+* The gradient is shared across diseases (depth$\times$disease interaction not
+  significant) but its **effect size is larger in earlier-stage lesions**
+  (Deep Caries / Reversible) than in Irreversible Pulpitis (see Goal 2).
+
+# Study design, data structure & sample QC
+
+```{r design-t1}
+spp <- meta %>% count(hostid, name = "n_samp") %>% count(n_samp, name = "n_hosts")
+nice_table(spp %>% rename(`samples / patient` = n_samp, `n patients` = n_hosts),
+           caption = "How many samples each patient contributed.",
+           digits = 0, align = c("l","r"))
+```
+
+```{r design-t2}
+ct <- as.data.frame.matrix(table(meta$Diagnosis, meta$Sampling_Location, useNA = "no"))
+ct$`Control (NA depth)` <- as.integer(table(meta$Diagnosis, meta$is_control)[, "TRUE"])
+ct <- tibble::rownames_to_column(ct, "Diagnosis")
+nice_table(ct, caption = "Sample counts: Diagnosis by sampling depth. Control teeth have no depth coordinate; Deep Caries is under-represented at the pulp layer, Irreversible Pulpitis is balanced across depths.",
+           digits = 0, font_size = 8)
+```
+
+```{r design-t3}
+pat_dx <- patient %>% count(Diagnosis_dz, name = "n_patients")
+nice_table(pat_dx %>% rename(`Disease (per patient)` = Diagnosis_dz),
+           caption = sprintf("Patient-level disease distribution (each of the %d patients has exactly one diagnosis). %d patients also have a paired healthy control tooth.",
+                             n_patients, n_ctrl),
+           digits = 0, align = c("l","r"))
+```
+
+```{r design-tile, fig.width=8.5, fig.height=6.6, fig.cap="Design and completeness map. Each row is a patient; columns are the healthy control tooth and the four depth layers of the diseased tooth. Filled cells = sample available, coloured by diagnosis; grey = not sampled. Deeper layers (especially pulp) are missing more often, and Deep-Caries teeth rarely reach the pulp layer."}
+grid <- meta %>%
+  mutate(slot = ifelse(is_control, "Control", as.character(Sampling_Location))) %>%
+  mutate(slot = factor(slot, levels = c("Control", depth_levels))) %>%
+  select(hostid, slot, Diagnosis)
+host_order <- patient %>% arrange(Diagnosis_dz, hostid) %>% pull(hostid)
+full <- expand.grid(hostid = host_order, slot = levels(grid$slot))
+full <- left_join(full, grid, by = c("hostid","slot"))
+full$hostid <- factor(full$hostid, levels = rev(host_order))
+ggplot(full, aes(slot, hostid, fill = Diagnosis)) +
+  geom_tile(colour = "white", linewidth = 0.4) +
+  scale_fill_manual(values = dx_cols, na.value = "grey88", na.translate = FALSE,
+                    breaks = dx_levels) +
+  labs(x = NULL, y = "Patient (hostid)", fill = "Diagnosis") +
+  theme_minimal(base_size = 9) +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1),
+        axis.text.y = element_text(size = 5.5),
+        panel.grid = element_blank(), legend.position = "top")
+```
+
+# Metadata: variable dictionary & exploratory analysis
+
+The metadata holds **`r ncol(meta_raw)` variables**. Each describes the sample at
+one of three levels: the individual **sample** (depth), the **tooth**
+(control vs. diseased), or the **patient** (`hostid`, constant across that
+patient's samples). Recognising this hierarchy is essential — patient-level
+clinical variables must not be counted once per depth sample.
+
+```{r data-dictionary}
+roles <- c(Sample_id="sample (ID)", Tooth_position="tooth", Diagnosis="tooth",
+  Cavity_Location="tooth", Sampling_Location="sample", DMFT="patient", hostid="patient (ID)",
+  Gender="patient", Age="patient",
+  infiltration_anesthesia="patient", painkiller_tablet="patient",
+  anti_inflammatory_medication="patient", Smooking="patient", Spontaneous_Pain="patient/tooth",
+  Pain_to_hot_cold__stimuli="patient/tooth", Nocturnal_pain="patient/tooth",
+  `Anti-inflammatory_Medication`="patient", Cold_test="patient/tooth", Probing="patient/tooth",
+  Percussion="patient/tooth", `Electric_pulp_test`="patient/tooth", Control_tooth_EPT="patient/tooth")
+notes <- c(
+  Sample_id="Unique key; base ID = control, +1..4 = depth layers.",
+  Tooth_position="FDI tooth number; control is a different (contralateral) tooth.",
+  Diagnosis="4 levels; the diseased tooth's diagnosis applies to all its layers.",
+  Cavity_Location="Mostly Occlusal; NA for controls.",
+  Sampling_Location="Depth; NA for controls. The only within-tooth variable.",
+  DMFT="Caries index; 28% missing.",
+  hostid="Coded patient identifier for 48 patients.",
+  Gender="Female-skewed; trailing-space variants merged.",
+  Age="20-71y.",
+  infiltration_anesthesia="Near-constant (No=204).",
+  painkiller_tablet="Near-constant (0=199).",
+  anti_inflammatory_medication="Near-constant (No=204).",
+  Smooking="~12% smokers; spelling kept as-is.",
+  Spontaneous_Pain="Symptom; 7 NA.",
+  Pain_to_hot_cold__stimuli="3rd free-text level 'Sensitivity to sweets and acids'.",
+  Nocturnal_pain="Symptom; 7 NA.",
+  `Anti-inflammatory_Medication`="DUPLICATE-ish of col. above; dirty value '2天'(=2 days).",
+  Cold_test="7-level vitality response (ordinalisable).",
+  Probing="MIXED numeric (0/1/2) and text ('Sensitive','None').",
+  Percussion="0/1 tenderness.",
+  `Electric_pulp_test`="EPT reading 12-80 (higher = less vital). Header had trailing space.",
+  Control_tooth_EPT="EPT of the healthy reference tooth.")
+dd <- tibble(Variable = colnames(meta_raw),
+             Role = roles[colnames(meta_raw)],
+             `Missing %` = round(100*colSums(is.na(meta_raw))/nrow(meta_raw)),
+             Notes = notes[colnames(meta_raw)])
+kbl(dd, booktabs = TRUE, longtable = TRUE, format = "latex", row.names = FALSE,
+    caption = "Data dictionary for all metadata variables (role, missingness, and data-quality notes).") %>%
+  kable_styling(latex_options = c("striped","repeat_header","hold_position"), font_size = 8) %>%
+  column_spec(1, width = "3.4cm") %>% column_spec(2, width = "2.3cm") %>%
+  column_spec(4, width = "7.3cm")
+```
+
+## Data-quality issues handled
+
+1. **CRLF line endings** in the abundance file (last sample ID parsed with a
+   trailing `\r`) and **trailing spaces** in metadata values (`"Male "`,
+   `"Female "`, `"No "`) — both cleaned, otherwise samples and factor levels
+   split spuriously.
+2. **`Probing`** mixes numbers (0/1/2) and text (`Sensitive`, `None`) — kept as
+   text for display; a numeric copy (`Probing_num`) is used where a number is
+   needed.
+3. **`Anti-inflammatory_Medication`** (capitalised) duplicates
+   `anti_inflammatory_medication` and contains the dirty value **`2天`**
+   (Chinese "2 days"); the clean lower-case column is used.
+4. **`hostid`** groups samples from the same patient. The shared table omits
+   medical record numbers.
+5. **EPT** columns parsed to numeric; `EPT_diff = Electric_pulp_test − Control_tooth_EPT`
+   derived as a pulp-vitality contrast.
+
+## Demographics and clinical phenotype by disease (patient-level)
+
+```{r demo-by-disease}
+demo <- patient %>%
+  group_by(Diagnosis_dz) %>%
+  summarise(`n patients` = n(),
+            `Age median` = median(Age, na.rm = TRUE),
+            `Female %` = round(100*mean(Gender == "Female", na.rm = TRUE)),
+            `Smoker %` = round(100*mean(Smooking == "Smooking", na.rm = TRUE)),
+            `DMFT median` = median(DMFT, na.rm = TRUE),
+            .groups = "drop")
+nice_table(demo, caption = "Patient demographics by disease group.", digits = 1)
+```
+
+```{r clinical-validation, fig.width=9, fig.height=3.4, fig.cap="Clinical phenotype validates the diagnostic groups (patient-level). Left: prevalence of pain symptoms rises with severity. Middle: electric pulp-test (EPT) reading and its difference from the healthy reference tooth increase toward Irreversible Pulpitis (less vital pulp). Right: cold-test response distribution."}
+sym <- patient %>%
+  select(Diagnosis_dz, Spontaneous_Pain, Nocturnal_pain, Pain_hotcold) %>%
+  pivot_longer(-Diagnosis_dz, names_to = "Symptom", values_to = "v") %>%
+  filter(!is.na(v)) %>%
+  mutate(pos = v %in% c("Yes")) %>%
+  group_by(Diagnosis_dz, Symptom) %>% summarise(prev = mean(pos), .groups = "drop")
+p1 <- ggplot(sym, aes(Symptom, prev, fill = Diagnosis_dz)) +
+  geom_col(position = "dodge", width = 0.7) +
+  scale_fill_manual(values = dx_cols[dz_levels]) +
+  scale_y_continuous(labels = percent_format(), limits = c(0,1)) +
+  labs(x = NULL, y = "% 'Yes'", fill = NULL, title = "Pain symptoms") +
+  theme(axis.text.x = element_text(angle = 18, hjust = 1, size = 7),
+        legend.position = "none", plot.title = element_text(size = 9))
+eptd <- patient %>% select(Diagnosis_dz, EPT, EPT_diff) %>%
+  pivot_longer(-Diagnosis_dz, names_to = "Measure", values_to = "v") %>% filter(!is.na(v))
+p2 <- ggplot(eptd, aes(Diagnosis_dz, v, fill = Diagnosis_dz)) +
+  geom_boxplot(outlier.size = 0.5, width = 0.65) +
+  facet_wrap(~ Measure, scales = "free_y") +
+  scale_fill_manual(values = dx_cols[dz_levels]) +
+  labs(x = NULL, y = NULL, title = "EPT") +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(),
+        legend.position = "none", plot.title = element_text(size = 9),
+        strip.text = element_text(size = 7))
+cold <- patient %>% filter(!is.na(Cold_test)) %>%
+  count(Diagnosis_dz, Cold_test)
+p3 <- ggplot(cold, aes(Diagnosis_dz, n, fill = Cold_test)) +
+  geom_col(position = "fill", width = 0.7) +
+  scale_fill_brewer(palette = "Spectral") +
+  scale_y_continuous(labels = percent_format()) +
+  labs(x = NULL, y = NULL, fill = "Cold test", title = "Cold test") +
+  theme(axis.text.x = element_text(angle = 18, hjust = 1, size = 7),
+        legend.text = element_text(size = 6), legend.key.size = unit(3,"mm"),
+        plot.title = element_text(size = 9))
+ggarrange(p1, p2, p3, ncol = 3, widths = c(1, 1, 1.25))
+```
+
+The clinical data behave as expected: spontaneous and nocturnal pain become more
+prevalent, and the pulp becomes less responsive (higher EPT, larger EPT
+difference from the healthy tooth) as the diagnosis moves from Deep Caries to
+Irreversible Pulpitis — confirming the diagnostic labels used downstream.
+
+# Community overview across diagnoses (all samples)
+
+This section gives the conventional sample-level overview of the four diagnostic
+groups (all `r nrow(spec)` samples), together with per-host depth trajectories in
+the ordination space. **Caveat:** these sample-level tests treat each depth layer
+as independent and therefore pool the within-tooth pseudo-replicates; they are
+descriptive. The pseudo-replication-aware tests (one profile per patient,
+host-restricted permutations) are in Goals 1–2.
+
+```{r ov-setup}
+slot_levels <- c("Control Tooth","Enamel_Layer","Dentin_Layer","Near_Pulp_Layer","Pulp_Layer")
+meta$slot <- factor(ifelse(meta$is_control, "Control Tooth", as.character(meta$Sampling_Location)),
+                    levels = slot_levels)
+meta$host_dx <- factor(patient$Diagnosis_dz[match(meta$hostid, patient$hostid)], levels = dz_levels)
+slot_cols <- c("Control Tooth"="#1B9E77","Enamel_Layer"="#FDD0A2","Dentin_Layer"="#FDAE6B",
+               "Near_Pulp_Layer"="#E6550D","Pulp_Layer"="#A63603")
+slot_shapes <- c("Control Tooth"=15,"Enamel_Layer"=16,"Dentin_Layer"=17,"Near_Pulp_Layer"=18,"Pulp_Layer"=8)
+bc_all  <- vegdist(spec, "bray")
+pco_all <- cmdscale(bc_all, k = 2, eig = TRUE)
+ve_all  <- round(100 * pco_all$eig / sum(pco_all$eig[pco_all$eig > 0]), 1)
+pc <- tibble(PCo1 = pco_all$points[,1], PCo2 = pco_all$points[,2],
+             slot = meta$slot, hostid = meta$hostid, host_dx = meta$host_dx,
+             Diagnosis = meta$Diagnosis)
+```
+
+## Alpha diversity by diagnosis
+
+```{r ov-alpha, fig.width=9.2, fig.height=3.1, fig.cap="Alpha-diversity indices by diagnosis (sample level). Boxes = median/IQR, points = samples; KW = global Kruskal-Wallis."}
+ov_alpha <- tibble(Diagnosis = meta$Diagnosis,
+  Observed = rowSums(spec > 0), Shannon = diversity(spec, "shannon"),
+  Simpson = diversity(spec, "simpson"),
+  Pielou = diversity(spec, "shannon") / log(pmax(rowSums(spec > 0), 1)))
+ov_alpha$Pielou[rowSums(spec > 0) <= 1] <- NA
+write.csv(data.frame(Sample = rownames(spec), ov_alpha),
+          file.path(params$out_dir, "alpha_by_sample.csv"), row.names = FALSE)
+ov_long <- ov_alpha %>% pivot_longer(-Diagnosis, names_to = "Index", values_to = "v") %>%
+  mutate(Index = factor(Index, levels = c("Observed","Shannon","Simpson","Pielou")))
+ov_kw <- ov_long %>% group_by(Index) %>%
+  summarise(p = kruskal.test(v ~ Diagnosis)$p.value, .groups = "drop") %>%
+  mutate(lab = paste0("KW p = ", signif(p, 2)))
+ggplot(ov_long, aes(Diagnosis, v, fill = Diagnosis)) +
+  geom_boxplot(outlier.shape = NA, width = 0.65, alpha = 0.9) +
+  geom_jitter(width = 0.15, size = 0.4, alpha = 0.35) +
+  facet_wrap(~ Index, scales = "free_y", nrow = 1) +
+  scale_fill_manual(values = dx_cols) +
+  geom_text(data = ov_kw, aes(x = -Inf, y = Inf, label = lab), inherit.aes = FALSE,
+            hjust = -0.05, vjust = 1.4, size = 2.5) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.18))) +
+  labs(x = NULL, y = "Index value") +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(),
+        legend.position = "bottom", legend.title = element_blank())
+```
+
+```{r ov-alpha-pw}
+pw <- pairwise.wilcox.test(ov_alpha$Shannon, ov_alpha$Diagnosis, p.adjust.method = "BH")
+pwdf <- as.data.frame(as.table(pw$p.value)) %>% filter(!is.na(Freq)) %>%
+  transmute(`Group 1` = Var1, `Group 2` = Var2, `Wilcoxon p (BH)` = Freq)
+nice_table(pwdf, caption = "Pairwise Wilcoxon test (BH-adjusted) for Shannon diversity across diagnoses.",
+           digits = 4, align = c("l","l","r"))
+```
+
+## Taxonomic composition by diagnosis
+
+```{r ov-comp, fig.width=8.5, fig.height=4.6, fig.cap="Mean relative abundance of the most abundant species per diagnosis; remaining species pooled as 'Other'."}
+topg <- names(sort(colMeans(spec), decreasing = TRUE))[seq_len(12)]
+comp <- as.data.frame(spec) %>% rownames_to_column("s") %>% mutate(Diagnosis = meta$Diagnosis) %>%
+  pivot_longer(-c(s, Diagnosis), names_to = "Species", values_to = "A") %>%
+  mutate(Species = ifelse(Species %in% topg, Species, "Other")) %>%
+  group_by(Diagnosis, Species) %>% summarise(A = mean(A), .groups = "drop") %>%
+  mutate(Species = gsub("^s__","",Species),
+         Species = factor(Species, levels = c(setdiff(unique(Species),"Other"),"Other")))
+fillc <- colorRampPalette(brewer.pal(8,"Set3"))(nlevels(comp$Species)); fillc[nlevels(comp$Species)] <- "grey75"
+ggplot(comp, aes(Diagnosis, A, fill = Species)) +
+  geom_col(width = 0.72, colour = "grey30", linewidth = 0.15) +
+  scale_fill_manual(values = fillc) +
+  scale_y_continuous(expand = expansion(mult = c(0,0.02))) +
+  labs(x = NULL, y = "Mean relative abundance (%)") +
+  guides(fill = guide_legend(ncol = 1, keyheight = unit(3.2,"mm"))) +
+  theme(axis.text.x = element_text(angle = 18, hjust = 1),
+        legend.text = element_text(size = 7), legend.title = element_text(size = 8))
+```
+
+## Ordination and per-host depth trajectories
+
+The PCoA below is built on **all 209 samples**, so every patient's healthy control
+and its depth layers share one space. Points are coloured (with 95% confidence
+ellipses) by diagnosis and shaped by sampling location, and the samples of each
+patient are joined by a light-grey line, tracing that tooth's path from the
+healthy control through the depth gradient.
+
+```{r ov-pcoa-traj, fig.width=7.8, fig.height=5.4, fig.cap="PCoA (Bray-Curtis, all samples). Points are coloured with 95% confidence ellipses by diagnosis and shaped by sampling location; light-grey lines connect samples from the same patient (control through enamel, dentin, near-pulp, pulp)."}
+pc_path <- pc %>% arrange(hostid, as.integer(slot))
+ggplot(pc, aes(PCo1, PCo2)) +
+  stat_ellipse(aes(fill = Diagnosis, group = Diagnosis), geom = "polygon",
+               alpha = 0.10, colour = NA, level = 0.95) +
+  geom_path(data = pc_path, aes(group = hostid), colour = "grey80", linewidth = 0.3) +
+  geom_point(aes(colour = Diagnosis, shape = slot), size = 1.9) +
+  scale_colour_manual(values = dx_cols, name = "Diagnosis") +
+  scale_fill_manual(values = dx_cols, name = "Diagnosis") +
+  scale_shape_manual(values = slot_shapes, name = "Sampling location") +
+  guides(colour = guide_legend(order = 1), fill = guide_legend(order = 1),
+         shape = guide_legend(order = 2)) +
+  labs(x = sprintf("PCo1 (%.1f%%)", ve_all[1]), y = sprintf("PCo2 (%.1f%%)", ve_all[2])) +
+  theme(legend.position = "right", legend.text = element_text(size = 8))
+```
+
+```{r ov-pc1-box, fig.width=9, fig.height=4, fig.cap="PCo1 by sampling location, panelled by the patient's diagnosis. Within each panel the axis runs from the healthy control tooth through the depth gradient; light-grey lines join the samples of one patient. PCo1 rises from the healthy control into the lesion and continues to climb with depth, most steeply in the earlier-stage lesions."}
+set.seed(params$seed)
+hoff <- tibble(hostid = unique(pc$hostid), off = runif(n_distinct(pc$hostid), -0.15, 0.15))
+pcb <- pc %>% left_join(hoff, by = "hostid") %>%
+  mutate(xpos = as.integer(slot), xj = xpos + off)
+ggplot(pcb, aes(xpos, PCo1)) +
+  geom_line(aes(x = xj, group = hostid), colour = "grey80", linewidth = 0.3) +
+  geom_boxplot(aes(group = xpos), fill = NA, colour = "grey35", width = 0.55, outlier.shape = NA) +
+  geom_point(aes(x = xj, colour = slot), size = 1, alpha = 0.85) +
+  facet_wrap(~ host_dx) +
+  scale_colour_manual(values = slot_cols, name = "Sampling location") +
+  scale_x_continuous(breaks = 1:5, labels = c("Control\nTooth","Enamel","Dentin","Near-\nPulp","Pulp")) +
+  labs(x = NULL, y = sprintf("PCo1 (%.1f%%)", ve_all[1])) +
+  theme(axis.text.x = element_text(size = 7), legend.position = "top",
+        legend.text = element_text(size = 7))
+```
+
+## PERMANOVA across diagnoses
+
+```{r ov-permanova}
+set.seed(params$seed)
+ad_all <- adonis2(bc_all ~ meta$Diagnosis, permutations = params$nperm)
+bd_all <- betadisper(bc_all, meta$Diagnosis)
+set.seed(params$seed); bdp_all <- permutest(bd_all, permutations = params$nperm)$tab$`Pr(>F)`[1]
+nice_table(tibble::rownames_to_column(as.data.frame(ad_all), "Term"),
+           caption = "Sample-level PERMANOVA across the four diagnoses (Bray-Curtis, all 209 samples; pools depth pseudo-replicates).",
+           digits = 4)
+```
+
+```{r ov-permanova-pw}
+prs <- combn(levels(meta$Diagnosis), 2, simplify = FALSE); mab <- as.matrix(bc_all)
+ppl <- lapply(prs, function(pr){
+  idx <- meta$Diagnosis %in% pr; set.seed(params$seed)
+  a <- adonis2(as.dist(mab[idx, idx]) ~ droplevels(meta$Diagnosis[idx]), permutations = params$nperm)
+  tibble(`Group 1` = pr[1], `Group 2` = pr[2], R2 = a$R2[1], p = a$`Pr(>F)`[1]) })
+ppdf <- bind_rows(ppl) %>% mutate(`p (BH)` = p.adjust(p, "BH"))
+nice_table(ppdf, caption = "Pairwise PERMANOVA across diagnoses (Bray-Curtis, BH-adjusted).",
+           digits = 4, align = c("l","l","r","r","r"))
+```
+
+The `betadisper` dispersion test gives p = `r format.pval(bdp_all, digits=2, eps=1e-3)`;
+as in any caries cohort the healthy group is much tighter than the disease
+groups, so part of the strong sample-level separation reflects unequal dispersion
+as well as centroid differences.
+
+## Variance explained by each metadata factor
+
+To see how much community variation each clinical/host variable explains, a
+**univariate PERMANOVA** (`adonis2`, Bray-Curtis) was run for every metadata
+factor in turn. Each factor is tested on the samples where it is recorded, so the
+sample size varies (depth and cavity location exclude the control teeth; DMFT and
+a few symptom fields have missing values).
+
+```{r ov-perm-factors-compute}
+perm_fac <- c(HostID = "hostid", Tooth_position = "Tooth_position", Diagnosis = "Diagnosis",
+  Sampling_Location = "Sampling_Location", Cavity_Location = "Cavity_Location",
+  Cold_test = "Cold_test", Probing = "Probing", Percussion = "Percussion",
+  Spontaneous_Pain = "Spontaneous_Pain", Nocturnal_pain = "Nocturnal_pain",
+  Pain_hot_cold = "Pain_hotcold", Smoking = "Smooking", Gender = "Gender",
+  Anesthesia = "infiltration_anesthesia", Anti_inflammatory = "anti_inflammatory_medication",
+  Painkiller = "painkiller_tablet")
+perm_num <- c(Age = "Age", DMFT = "DMFT", EPT = "EPT", Control_tooth_EPT = "EPT_ctrl")
+Mbc <- as.matrix(bc_all)
+.permf <- function(col, type){
+  v <- meta[[col]]; if (type == "num") v <- suppressWarnings(as.numeric(v)) else v <- factor(v)
+  ok <- !is.na(v); vv <- if (type == "fac") droplevels(v[ok]) else v[ok]
+  if ((type == "fac" && nlevels(vv) < 2) || (type == "num" && length(unique(vv)) < 2))
+    return(tibble(R2 = NA_real_, p = NA_real_, n = sum(ok)))
+  set.seed(params$seed)
+  a <- adonis2(as.dist(Mbc[ok, ok]) ~ vv, permutations = params$nperm)
+  tibble(R2 = a$R2[1], p = a$`Pr(>F)`[1], n = sum(ok))
+}
+permf <- bind_rows(
+  lapply(names(perm_fac), function(nm) cbind(Variable = nm, .permf(perm_fac[nm], "fac"))),
+  lapply(names(perm_num), function(nm) cbind(Variable = nm, .permf(perm_num[nm], "num")))) %>%
+  filter(!is.na(R2)) %>% arrange(R2) %>%
+  mutate(Variable = factor(Variable, levels = Variable),
+         Significance = ifelse(p < 0.05, "S (p < 0.05)", "NS"),
+         plab = formatC(p, format = "f", digits = 3))
+write.csv(permf %>% arrange(desc(R2)) %>% mutate(Variable = as.character(Variable)),
+          file.path(params$out_dir, "permanova_by_factor.csv"), row.names = FALSE)
+```
+
+```{r ov-perm-factors-fig, fig.width=8.6, fig.height=6.6, fig.cap="Univariate PERMANOVA of Bray-Curtis dissimilarity against each metadata factor, ranked by variance explained. Left: Adonis p-value (green = significant at p < 0.05, yellow = NS). Right: Adonis R-squared (dark bars). Inter-individual variation (HostID) is by far the largest single source of community variation, followed by tooth position and dental diagnosis."}
+ph <- ggplot(permf, aes(1, Variable, fill = Significance)) +
+  geom_tile(colour = "white", linewidth = 0.6) +
+  geom_text(aes(label = plab), size = 3) +
+  scale_fill_manual(values = c("NS" = "#FFFFCC", "S (p < 0.05)" = "#8FD18F")) +
+  scale_x_continuous(expand = c(0, 0)) +
+  labs(x = "Adonis p-value", y = "Group", fill = "Significance") +
+  theme_minimal(base_size = 11) +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(),
+        panel.grid = element_blank(), legend.position = "bottom")
+pb <- ggplot(permf, aes(R2, Variable)) +
+  geom_col(fill = "grey30", width = 0.78) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(x = expression(Adonis~R^2), y = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank(),
+        panel.grid.minor = element_blank())
+(ph | pb) + plot_layout(widths = c(1, 2), guides = "collect") &
+  theme(legend.position = "bottom")
+```
+
+## Differential species across diagnoses (crossRanger)
+
+```{r ov-crossranger}
+keep4 <- colMeans(spec > 0) >= params$prev_cutoff
+set.seed(params$seed)
+bg4 <- BetweenGroup.test(spec[, keep4], meta$Diagnosis, p.adj.method = "BH", q_cutoff = 0.2)
+bg4$Species <- rownames(bg4)
+mean_cols4 <- paste0("mean__", levels(meta$Diagnosis))
+bg4$PeakGroup <- factor(levels(meta$Diagnosis)[max.col(as.matrix(bg4[, mean_cols4]), ties.method = "first")],
+                        levels = levels(meta$Diagnosis))
+bg4 <- bg4[order(bg4$non.param.test_p.adj), ]
+write.csv(data.frame(bg4, row.names = NULL),
+          file.path(params$out_dir, "between_diagnosis_test.csv"), row.names = FALSE)
+n_sig4 <- sum(bg4$non.param.test_p.adj < 0.05, na.rm = TRUE)
+```
+
+Of the `r sum(keep4)` prevalent species, `r n_sig4` differ across the four
+diagnoses (Kruskal-Wallis BH-adjusted, sample level).
+
+```{r ov-enrich, fig.width=6.8, fig.height=3.4, fig.cap="Number of significantly differential species peaking in each diagnosis (sample level, KW BH-adjusted p < 0.05)."}
+sig4 <- bg4[bg4$non.param.test_p.adj < 0.05 & !is.na(bg4$non.param.test_p.adj), ]
+et <- sig4 %>% count(PeakGroup, name = "N", .drop = FALSE)
+ggplot(et, aes(PeakGroup, N, fill = PeakGroup)) +
+  geom_col(width = 0.7, colour = "grey30", linewidth = 0.2) +
+  geom_text(aes(label = N), vjust = -0.3, size = 3.2) +
+  scale_fill_manual(values = dx_cols) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(x = NULL, y = "No. species peaking in group") +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 18, hjust = 1))
+```
+
+```{r ov-cr-heatmap, fig.width=8, fig.height=8, fig.cap="Top 30 differential species across diagnoses: per-group mean relative abundance (log10, row z-scored)."}
+tN <- min(30, nrow(bg4)); tsp <- rownames(bg4)[seq_len(tN)]
+hm4 <- sapply(levels(meta$Diagnosis), function(g) colMeans(spec[meta$Diagnosis == g, tsp, drop = FALSE]))
+rownames(hm4) <- gsub("^s__","",tsp)
+ann4 <- data.frame(Group = factor(levels(meta$Diagnosis), levels = levels(meta$Diagnosis)))
+rownames(ann4) <- levels(meta$Diagnosis)
+pheatmap(log10(hm4 + 1e-4), scale = "row", cluster_cols = FALSE,
+         annotation_col = ann4, annotation_colors = list(Group = dx_cols),
+         color = colorRampPalette(rev(brewer.pal(11,"RdBu")))(100),
+         fontsize_row = 6.5, fontsize_col = 9, border_color = NA, angle_col = 45, main = "")
+```
+
+```{r ov-cr-table}
+show4 <- c("Species", mean_cols4, "non.param.test_p.adj", "PeakGroup")
+tt4 <- head(bg4[, show4], 20); tt4$Species <- gsub("^s__","",tt4$Species)
+tt4$non.param.test_p.adj <- formatC(tt4$non.param.test_p.adj, format = "e", digits = 1)
+colnames(tt4) <- gsub("^mean__","",colnames(tt4))
+colnames(tt4)[colnames(tt4) == "non.param.test_p.adj"] <- "KW p(BH)"
+colnames(tt4)[colnames(tt4) == "PeakGroup"] <- "Peak group"
+nice_table(tt4, caption = "Top 20 species differentiating the four diagnoses (group mean abundance, ranked by Kruskal-Wallis BH-adjusted p; sample level).",
+           digits = 3, font_size = 8, scale_down = TRUE, landscape = TRUE)
+```
+
+# Goal 1: Microbial markers of disease state
+
+All between-patient comparisons here use **one independent profile per tooth**
+(the diseased tooth = mean of its depth layers; control = its single sample),
+so the depth pseudo-replicates do not inflate significance.
+
+## Healthy vs. diseased teeth
+
+```{r health-vs-disease}
+tooth_bc <- vegdist(tooth_spec, "bray")
+is_dz_tooth <- factor(ifelse(tooth_dx == "Control_Tooth", "Healthy", "Diseased"),
+                      levels = c("Healthy","Diseased"))
+set.seed(params$seed)
+ad_hd <- adonis2(tooth_bc ~ is_dz_tooth, permutations = params$nperm)
+## RF health vs disease
+set.seed(params$seed)
+rf_hd <- rf.out.of.bag(tooth_spec, is_dz_tooth, ntree = params$ntree)
+auc_hd <- get.auroc(rf_hd$probabilities[, "Diseased"], is_dz_tooth, "Diseased")
+hd_tab <- tibble(Test = c("PERMANOVA R2","PERMANOVA p","RF OOB accuracy","RF AUROC (healthy vs diseased)"),
+                 Value = c(round(ad_hd$R2[1],3), ad_hd$`Pr(>F)`[1],
+                           round(1-as.numeric(rf_hd$errs),3), round(auc_hd,3)))
+nice_table(hd_tab, caption = "Healthy vs. diseased teeth at the tooth level.", digits = 3, align = c("l","r"))
+```
+
+Disease *presence* is the dominant signal: healthy and diseased teeth are
+**essentially perfectly separable** at the tooth level
+(PERMANOVA R$^2$ = `r round(ad_hd$R2[1],3)`, p = `r ad_hd$"Pr(>F)"[1]`;
+Random-Forest out-of-bag accuracy `r round(1-as.numeric(rf_hd$errs),2)`,
+AUROC `r round(auc_hd,2)` with zero cross-classified teeth).
+
+## Among the three disease severities
+
+```{r among-disease}
+dzt_i <- tooth_dx != "Control_Tooth"
+dzt_spec <- tooth_spec[dzt_i, , drop = FALSE]
+dzt_dx   <- droplevels(tooth_dx[dzt_i])
+set.seed(params$seed)
+ad_dz <- adonis2(vegdist(dzt_spec,"bray") ~ dzt_dx, permutations = params$nperm)
+
+set.seed(params$seed)
+rf_dz <- rf.out.of.bag(dzt_spec, dzt_dx, ntree = params$ntree)
+auc_each <- sapply(levels(dzt_dx), function(l)
+  get.auroc(rf_dz$probabilities[, l], dzt_dx, l))
+
+set.seed(params$seed)
+bg_dz <- BetweenGroup.test(dzt_spec[, colMeans(dzt_spec>0) >= params$prev_cutoff],
+                           dzt_dx, p.adj.method = "BH", q_cutoff = 0.2)
+n_sig_dz <- sum(bg_dz$non.param.test_p.adj < 0.05, na.rm = TRUE)
+write.csv(data.frame(Species = rownames(bg_dz), bg_dz, row.names = NULL),
+          file.path(params$out_dir, "between_disease_test.csv"), row.names = FALSE)
+
+dz_summary <- tibble(
+  Metric = c("PERMANOVA R2 (3 diseases)","PERMANOVA p","RF OOB accuracy",
+             "AUROC Deep_Caries","AUROC Reversible_Pulpitis","AUROC Irreversible_Pulpitis",
+             "Species sig. after BH (KW)"),
+  Value = c(round(ad_dz$R2[1],3), ad_dz$`Pr(>F)`[1], round(1-as.numeric(rf_dz$errs),3),
+            round(auc_each["Deep_Caries"],3), round(auc_each["Reversible_Pulpitis"],3),
+            round(auc_each["Irreversible_Pulpitis"],3), n_sig_dz))
+nice_table(dz_summary, caption = "Discriminating the three disease severities (independent per-tooth profiles).",
+           digits = 3, align = c("l","r"))
+```
+
+```{r rf-confusion}
+cm <- as.data.frame.matrix(rf_dz$confusion.matrix)
+cm <- tibble::rownames_to_column(cm, "Actual (rows)")
+nice_table(cm, caption = "Random-Forest out-of-bag confusion matrix (rows = true class, columns = predicted) for the three disease severities. Irreversible Pulpitis is recovered best; Reversible Pulpitis is rarely identified.",
+           digits = 0, font_size = 8)
+```
+
+At the whole-tooth level the three severities are **not statistically separable**
+(PERMANOVA p = `r ad_dz$"Pr(>F)"[1]`; `r n_sig_dz` species significant after
+correction). The Random-Forest classifier extracts only a moderate,
+non-categorical signal, concentrated in **Irreversible Pulpitis**
+(AUROC `r round(auc_each["Irreversible_Pulpitis"],3)`); Reversible Pulpitis
+(the smallest group, n = `r as.integer(dz_tab["Reversible_Pulpitis"])`) is
+essentially unidentifiable. *Practical reading: caries microbiomes mark disease*
+*presence clearly but encode severity only weakly.*
+
+## Severity gradient in diversity and top taxa
+
+```{r severity-gradient, fig.width=9, fig.height=3.6, fig.cap="Across the severity axis (Control -> Deep Caries -> Reversible -> Irreversible), tooth-level Shannon diversity (per-tooth mean of its layers, to avoid pooling bias) and the relative abundance of two representative health-associated genera decline. Points are per-tooth values; p = Kruskal-Wallis across the four groups."}
+## per-tooth Shannon = mean of layer Shannons (control = its single sample);
+## NOT the diversity of the pooled profile, which would inflate diseased teeth.
+samp_shannon <- diversity(spec, "shannon")
+ctrl_names <- rownames(spec)[ctrl_i]
+tooth_shannon <- sapply(names(tooth_dx), function(t)
+  if (t %in% ctrl_names) samp_shannon[[t]]
+  else mean(samp_shannon[rownames(meta_dz)[meta_dz$hostid == t]]))
+grad <- tibble(Diagnosis = tooth_dx, Shannon = tooth_shannon,
+               Rothia = rowSums(tooth_spec[, grep("Rothia", colnames(tooth_spec)), drop=FALSE]),
+               Corynebacterium = rowSums(tooth_spec[, grep("Corynebacterium", colnames(tooth_spec)), drop=FALSE])) %>%
+  pivot_longer(-Diagnosis, names_to = "Measure", values_to = "v") %>%
+  mutate(Measure = factor(Measure, levels = c("Shannon","Rothia","Corynebacterium")))
+kwp <- grad %>% group_by(Measure) %>%
+  summarise(p = kruskal.test(v ~ Diagnosis)$p.value, .groups = "drop") %>%
+  mutate(lab = paste0("KW p = ", signif(p, 2)))
+ggplot(grad, aes(Diagnosis, v, fill = Diagnosis)) +
+  geom_boxplot(outlier.shape = NA, width = 0.65, alpha = 0.9) +
+  geom_jitter(width = 0.15, size = 0.5, alpha = 0.4) +
+  facet_wrap(~ Measure, scales = "free_y") +
+  scale_fill_manual(values = dx_cols) +
+  geom_text(data = kwp, aes(x = -Inf, y = Inf, label = lab), inherit.aes = FALSE,
+            hjust = -0.06, vjust = 1.4, size = 2.8) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.2))) +
+  labs(x = NULL, y = "value (Shannon, or % abundance)") +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1, size = 7), legend.position = "none")
+```
+
+```{r markers-vs-control}
+## differential species: each disease vs healthy control (strong, interpretable markers)
+mk_list <- lapply(dz_levels, function(d){
+  ii <- tooth_dx %in% c("Control_Tooth", d)
+  ss <- tooth_spec[ii, ]; yy <- droplevels(factor(tooth_dx[ii], levels = c("Control_Tooth", d)))
+  ss <- ss[, colMeans(ss>0) >= params$prev_cutoff]
+  set.seed(params$seed)
+  b <- BetweenGroup.test(ss, yy, p.adj.method = "BH", q_cutoff = 0.2)
+  b$Species <- rownames(b); b$Contrast <- paste0(d, " vs Control"); b
+})
+mk <- bind_rows(mk_list)
+write.csv(mk, file.path(params$out_dir, "markers_disease_vs_control.csv"), row.names = FALSE)
+## direction from the actual group means (robust to logfc sign convention)
+mk$mean_disease <- dplyr::coalesce(mk$mean__Deep_Caries, mk$mean__Reversible_Pulpitis,
+                                   mk$mean__Irreversible_Pulpitis)
+mk$Direction <- ifelse(mk$mean_disease > mk$mean__Control_Tooth,
+                       "enriched in disease", "enriched in control")
+top_mk2 <- mk %>% group_by(Contrast) %>% arrange(non.param.test_p.adj) %>% slice_head(n = 6) %>%
+  transmute(Contrast, Species = gsub("^s__","",Species), Direction,
+            `KW p(BH)` = formatC(non.param.test_p.adj, format = "e", digits = 1)) %>% ungroup()
+nice_table(top_mk2, caption = "Top species distinguishing each disease from the paired healthy state (BH-adjusted Kruskal-Wallis). Full results in the disease-vs-control markers CSV output.",
+           digits = 3, longtable = TRUE, font_size = 8)
+```
+
+# Goal 2: The spatial depth gradient
+
+This section uses the **`r nrow(spec_dz)` diseased-tooth samples** with a depth
+coordinate. Because depths are nested within patients, the depth effect is
+tested by **restricting permutations within `hostid`** (each patient is a block),
+which removes between-patient variation from the null.
+
+## Is there a depth gradient?
+
+```{r depth-permanova}
+bc_dz <- vegdist(spec_dz, "bray")
+set.seed(params$seed)
+ad_depth <- adonis2(bc_dz ~ Sampling_Location, data = meta_dz,
+                    strata = meta_dz$hostid, permutations = params$nperm)
+nice_table(tibble::rownames_to_column(as.data.frame(ad_depth), "Term"),
+           caption = "PERMANOVA for sampling depth within diseased teeth, permutations restricted within patient.",
+           digits = 4)
+```
+
+```{r depth-ordination, fig.width=9, fig.height=4.2, fig.cap="Left: PCoA (Bray-Curtis) of diseased-tooth samples coloured by depth; the centroid path (large points) moves smoothly enamel->pulp. Right: Bray-Curtis dissimilarity of each diseased layer to that patient's own healthy tooth increases monotonically with depth (line = mean +/- SE; p = Kruskal-Wallis across depths)."}
+pco <- cmdscale(bc_dz, k = 2, eig = TRUE); ve <- round(100*pco$eig/sum(pco$eig[pco$eig>0]),1)
+pdf_df <- data.frame(A = pco$points[,1], B = pco$points[,2], Depth = meta_dz$Sampling_Location)
+cent <- pdf_df %>% group_by(Depth) %>% summarise(A = mean(A), B = mean(B), .groups = "drop")
+pA <- ggplot(pdf_df, aes(A, B, colour = Depth)) +
+  geom_point(size = 1.3, alpha = 0.5) +
+  geom_path(data = cent, aes(group = 1), colour = "grey30", linewidth = 0.6,
+            arrow = arrow(length = unit(2.2,"mm"), type = "closed")) +
+  geom_point(data = cent, size = 4) +
+  scale_colour_manual(values = depth_cols) +
+  labs(x = sprintf("PCo1 (%.1f%%)", ve[1]), y = sprintf("PCo2 (%.1f%%)", ve[2])) +
+  theme(legend.position = "right", legend.text = element_text(size = 7))
+
+## distance to own control
+fullbc <- as.matrix(vegdist(spec, "bray"))
+ctrl_name <- setNames(rownames(meta)[ctrl_i], meta$hostid[ctrl_i])
+dctrl <- sapply(rownames(meta_dz), function(s){
+  cn <- ctrl_name[as.character(meta_dz[s,"hostid"])]
+  if (!is.na(cn)) fullbc[s, cn] else NA_real_ })
+dd <- tibble(Depth = meta_dz$Sampling_Location, d = dctrl) %>% filter(!is.na(d))
+kw_d <- kruskal.test(d ~ Depth, data = dd)$p.value
+dsum <- dd %>% group_by(Depth) %>%
+  summarise(m = mean(d), se = sd(d)/sqrt(n()), .groups = "drop")
+pB <- ggplot(dsum, aes(as.integer(Depth), m)) +
+  geom_line(colour = "grey40") +
+  geom_errorbar(aes(ymin = m-se, ymax = m+se), width = 0.12) +
+  geom_point(aes(colour = Depth), size = 3) +
+  scale_colour_manual(values = depth_cols, guide = "none") +
+  scale_x_continuous(breaks = 1:4, labels = gsub("_Layer","",depth_levels)) +
+  annotate("text", x = 1, y = max(dsum$m), hjust = 0,
+           label = sprintf("KW p = %.3g", kw_d), size = 3) +
+  labs(x = NULL, y = "Bray-Curtis to own healthy tooth")
+ggarrange(pA, pB, ncol = 2, widths = c(1.25, 1))
+```
+
+```{r alpha-vs-depth, fig.width=5.6, fig.height=3.4, fig.cap="Shannon diversity across depth within diseased teeth (Kruskal-Wallis across the four depths)."}
+ad_alpha <- tibble(Depth = meta_dz$Sampling_Location, Shannon = diversity(spec_dz,"shannon"))
+ggplot(ad_alpha, aes(Depth, Shannon, fill = Depth)) +
+  geom_boxplot(outlier.shape = NA, width = 0.62, alpha = 0.9) +
+  geom_jitter(width = 0.15, size = 0.5, alpha = 0.4) +
+  scale_fill_manual(values = depth_cols, guide = "none") +
+  stat_compare_means(method = "kruskal.test", label = "p.format", size = 3, label.y.npc = 0.97) +
+  scale_x_discrete(labels = gsub("_Layer","",depth_levels)) +
+  scale_y_continuous(expand = expansion(mult = c(0.05,0.15))) +
+  labs(x = NULL)
+```
+
+## Which taxa drive the gradient?
+
+```{r depth-taxa}
+## Spearman of each prevalent species vs depth rank (within diseased samples)
+keep <- colMeans(spec_dz > 0) >= params$prev_cutoff
+rho <- apply(spec_dz[, keep], 2, function(z){
+  ct <- suppressWarnings(cor.test(z, meta_dz$depth_rank, method = "spearman"))
+  c(rho = unname(ct$estimate), p = ct$p.value) })
+rho <- as.data.frame(t(rho)); rho$padj <- p.adjust(rho$p, "BH")
+rho$Species <- gsub("^s__","",rownames(rho))
+write.csv(rho[order(rho$padj),], file.path(params$out_dir, "depth_associated_species.csv"), row.names = FALSE)
+n_depth_sig <- sum(rho$padj < 0.05, na.rm = TRUE)
+up   <- rho %>% filter(padj < 0.05, rho > 0) %>% arrange(padj) %>% slice_head(n = 8) %>%
+  transmute(Species, `Spearman rho` = rho, `p(BH)` = formatC(padj, format="e", digits=1), Trend = "increases to pulp")
+down <- rho %>% filter(padj < 0.05, rho < 0) %>% arrange(padj) %>% slice_head(n = 8) %>%
+  transmute(Species, `Spearman rho` = rho, `p(BH)` = formatC(padj, format="e", digits=1), Trend = "decreases to pulp")
+nice_table(bind_rows(up, down),
+  caption = sprintf("Species whose abundance changes most strongly along depth (Spearman vs. depth rank; %d species significant at BH q-value below 0.05). Positive rho = enriched toward the pulp.", n_depth_sig),
+  digits = 3, font_size = 8, longtable = TRUE)
+n_up_d <- sum(rho$padj < 0.05 & rho$rho > 0, na.rm = TRUE)
+n_dn_d <- sum(rho$padj < 0.05 & rho$rho < 0, na.rm = TRUE)
+```
+
+The gradient is **strongly asymmetric**: of the `r n_depth_sig` depth-associated
+species, **`r n_dn_d` decline toward the pulp and only `r n_up_d` increase**. The
+outer enamel/dentin layers carry the dense, diverse cariogenic biofilm — abundant
+streptococci, *Actinomyces*, *Selenomonas*, *Prevotella*, *Capnocytophaga* and the
+caries marker *Scardovia wiggsiae* — which thins sharply toward the pulp,
+mirroring the fall in Shannon diversity with depth. The handful of pulp-enriched
+species are low-abundance environmental Proteobacteria (*Pseudomonas*,
+*Comamonas*, *Sphingobium*); given the declining biomass of the deepest samples
+this likely reflects a larger relative contribution of background/contaminant
+reads near the pulp and should be read cautiously rather than as true pulp
+colonisers.
+
+```{r depth-heatmap, fig.width=7.5, fig.height=6.5, fig.cap="Mean relative abundance (log10, row z-scored) of the 30 strongest depth-associated species across the four depth layers. The dominant pattern is enamel/dentin enrichment (red) fading toward the pulp (blue): the cariogenic biofilm is richest in the outer layers and thins with depth."}
+top_depth <- rho %>% filter(padj < 0.05) %>% arrange(padj) %>% slice_head(n = 30)
+sp_ids <- rownames(rho)[match(top_depth$Species, gsub("^s__","",rownames(rho)))]
+hm <- sapply(depth_levels, function(d) colMeans(spec_dz[meta_dz$Sampling_Location==d, sp_ids, drop=FALSE]))
+rownames(hm) <- top_depth$Species
+pheatmap(log10(hm + 1e-4), scale = "row", cluster_cols = FALSE, cluster_rows = TRUE,
+         color = colorRampPalette(rev(brewer.pal(11,"RdBu")))(100),
+         labels_col = gsub("_Layer","",depth_levels),
+         fontsize_row = 6.5, fontsize_col = 9, border_color = NA, angle_col = 0, main = "")
+```
+
+## Does the gradient differ by disease state?
+
+```{r depth-int}
+set.seed(params$seed)
+ad_int <- adonis2(bc_dz ~ Diagnosis * Sampling_Location, data = meta_dz,
+                  by = "terms", permutations = params$nperm)
+int_df <- tibble::rownames_to_column(as.data.frame(ad_int), "Term") %>%
+  filter(Term %in% c("Diagnosis","Sampling_Location","Diagnosis:Sampling_Location","Residual"))
+nice_table(int_df, caption = "PERMANOVA with a depth x disease interaction (unrestricted permutations). The interaction is not significant: the depth gradient is broadly shared across diseases.",
+           digits = 4, font_size = 8)
+```
+
+```{r depth-perdz}
+## per-disease depth effect size
+per_dz <- lapply(dz_levels, function(d){
+  ii <- meta_dz$Diagnosis == d
+  set.seed(params$seed)
+  a <- adonis2(vegdist(spec_dz[ii,],"bray") ~ Sampling_Location,
+               data = droplevels(meta_dz[ii,]), strata = meta_dz$hostid[ii],
+               permutations = params$nperm)
+  tibble(Disease = d, n = sum(ii), `Depth R2` = a$R2[1], p = a$`Pr(>F)`[1]) })
+per_dz <- bind_rows(per_dz)
+nice_table(per_dz, caption = "Depth effect size within each disease (host-restricted PERMANOVA). The gradient is significant in all three but explains more variance in earlier-stage lesions.",
+           digits = 4)
+```
+
+The depth gradient is **significant within every disease state** but the
+interaction term is not — i.e. the *direction* of the enamel$\rightarrow$pulp
+shift is shared, while its *magnitude* is largest in Deep Caries and Reversible
+Pulpitis and smallest in Irreversible Pulpitis. A plausible interpretation: once
+the pulp is irreversibly involved the lesion is more uniformly colonised
+end-to-end, flattening the spatial gradient that is still pronounced in the
+earlier-stage lesions.
+
+# Methods & outputs
+
+```{r outputs, results='asis'}
+outs <- list.files(params$out_dir)
+cat("Tabular outputs written to `", params$out_dir, "`:\n\n", sep = "")
+for (f in outs) cat("* `", f, "`\n", sep = "")
+```
+
+**Statistical approach.** Profiles were matched and cleaned as in Section 2.
+Between-patient comparisons (Goal 1) used **one independent profile per tooth**
+(diseased = layer mean; control = single sample); within-patient comparisons
+(Goal 2) used all diseased samples with **permutations restricted within
+`hostid`**. Community structure: Bray-Curtis + PCoA; significance: PERMANOVA
+(`adonis2`, `r params$nperm` permutations). Classification and marker ranking:
+Random Forest out-of-bag (`crossRanger::rf.out.of.bag`, `r params$ntree` trees,
+one-vs-rest AUROC) and `crossRanger::BetweenGroup.test` (Kruskal-Wallis,
+BH-adjusted). Depth-associated taxa: Spearman correlation of relative abundance
+with depth rank, BH-adjusted.
+
+```{r session, results='asis'}
+cat("**", R.version$version.string, "**. Key packages: ",
+    paste(sprintf("%s %s", c("vegan","crossRanger","ggplot2"),
+                  c(as.character(packageVersion("vegan")),
+                    as.character(packageVersion("crossRanger")),
+                    as.character(packageVersion("ggplot2")))), collapse = ", "), ".\n", sep = "")
+```

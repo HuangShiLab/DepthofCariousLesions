@@ -1,0 +1,210 @@
+Sample_id	Tooth_position	Diagnosis	Cavity_Location	Sampling_Location	DMFT	hostid	Gender	Age	infiltration_anesthesia	painkiller_tablet	anti_inflammatory_medication	Smooking	Spontaneous_Pain	Pain_to_hot_cold__stimuli	Nocturnal_pain	Anti-inflammatory_Medication	Cold_test	Probing	Percussion	Electric_pulp_test 	Control_tooth_EPT
+U08A8O	28	Control_Tooth	NA	NA	11	h01	Female	27	No	0	No	Non-smooking	No	No	No	No	No response	2	1	36	56
+U08A8O1	18	Reversible_Pulpitis	Occlusal_Surface	Enamel_Layer	11	h01	Female	27	No	0	No	Non-smooking	No	No	No	No	No response	2	1	36	56
+U08A8O2	18	Reversible_Pulpitis	Occlusal_Surface	Dentin_Layer	11	h01	Female	27	No	0	No	Non-smooking	No	No	No	No	No response	2	1	36	56
+U08A8O3	18	Reversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	11	h01	Female	27	No	0	No	Non-smooking	No	No	No	No	No response	2	1	36	56
+U08A8O4	18	Reversible_Pulpitis	Occlusal_Surface	Pulp_Layer	11	h01	Female	27	No	0	No	Non-smooking	No	No	No	No	No response	2	1	36	56
+U09C8O	27	Control_Tooth	NA	NA	NA	h02	Female	36	No	0	No	Non-smooking	No	No	No 	No	Transient sensitivity	2	0	18	24
+U09C8O1	38	Reversible_Pulpitis	Occlusal_Surface	Enamel_Layer	NA	h02	Female	36	No	0	No	Non-smooking	No	No	No 	No	Transient sensitivity	2	0	18	24
+U09C8O2	38	Reversible_Pulpitis	Occlusal_Surface	Dentin_Layer	NA	h02	Female	36	No	0	No	Non-smooking	No	No	No 	No	Transient sensitivity	2	0	18	24
+U09C8O3	38	Reversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	NA	h02	Female	36	No	0	No	Non-smooking	No	No	No 	No	Transient sensitivity	2	0	18	24
+U09C8O4	38	Reversible_Pulpitis	Occlusal_Surface	Pulp_Layer	NA	h02	Female	36	No	0	No	Non-smooking	No	No	No 	No	Transient sensitivity	2	0	18	24
+U102B8O	25	Control_Tooth	NA	NA	NA	h03	Female	48	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	0	1	80	35
+U102B8O1	28	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	NA	h03	Female	48	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	0	1	80	35
+U102B8O2	28	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	NA	h03	Female	48	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	0	1	80	35
+U102B8O3	28	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	NA	h03	Female	48	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	0	1	80	35
+U103A8O	18	Control_Tooth	NA	NA	5	h04	Female	24	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	44	44
+U104B8O1	28	Deep_Caries	Occlusal_Surface	Enamel_Layer	5	h04	Female	24	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	44	44
+U104B8O2	28	Deep_Caries	Occlusal_Surface	Dentin_Layer	5	h04	Female	24	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	44	44
+U104B8O3	28	Deep_Caries	Occlusal_Surface	Near_Pulp_Layer	5	h04	Female	24	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	44	44
+U10A8O	27	Control_Tooth	NA	NA	4	h05	Male	58	No	0	No	Non-smooking	No	No	No	No	Pain on probing	0	1	80	67
+U10A8O1	18	Deep_Caries	Occlusal_Surface	Enamel_Layer	4	h05	Male	58	No	0	No	Non-smooking	No	No	No	No	Pain on probing	0	1	80	67
+U10A8O2	18	Deep_Caries	Occlusal_Surface	Dentin_Layer	4	h05	Male	58	No	0	No	Non-smooking	No	No	No	No	Pain on probing	0	1	80	67
+U109A8O	18	Control_Tooth	NA	NA	NA	h06	Female	24	No	0	No	Non-smooking	NA	NA	NA	NA	NA	0	0	28	32
+U111C8O1	38	Deep_Caries	Occlusal_Surface	Enamel_Layer	NA	h06	Female	24	No	0	No	Non-smooking	NA	NA	NA	NA	NA	0	0	28	32
+U111C8O2	38	Deep_Caries	Occlusal_Surface	Dentin_Layer	NA	h06	Female	24	No	0	No	Non-smooking	NA	NA	NA	NA	NA	0	0	28	32
+U111C8O3	38	Deep_Caries	Occlusal_Surface	Near_Pulp_Layer	NA	h06	Female	24	No	0	No	Non-smooking	NA	NA	NA	NA	NA	0	0	28	32
+U112A8O	27	Control_Tooth	NA	NA	6	h07	Female	22	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	2	0	77	58
+U112A8O1	18	Deep_Caries	Occlusal_Surface	Enamel_Layer	6	h07	Female	22	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	2	0	77	58
+U112A8O2	18	Deep_Caries	Occlusal_Surface	Dentin_Layer	6	h07	Female	22	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	2	0	77	58
+U113B8M	16	Control_Tooth	NA	NA	2	h08	Male	48	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	0	0	65	16
+U113B8M1	28	Reversible_Pulpitis	Mesial	Enamel_Layer	2	h08	Male	48	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	0	0	65	16
+U113B8M2	28	Reversible_Pulpitis	Mesial	Dentin_Layer	2	h08	Male	48	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	0	0	65	16
+U113B8M3	28	Reversible_Pulpitis	Mesial	Near_Pulp_Layer	2	h08	Male	48	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	0	0	65	16
+U114A8O1	18	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	NA	h09	Female	22	No	0	No	Non-smooking	No	No	No	No	Pain	0	1	29	42
+U114A8O2	18	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	NA	h09	Female	22	No	0	No	Non-smooking	No	No	No	No	Pain	0	1	29	42
+U114A8O3	18	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	NA	h09	Female	22	No	0	No	Non-smooking	No	No	No	No	Pain	0	1	29	42
+U114A8O4	18	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	NA	h09	Female	22	No	0	No	Non-smooking	No	No	No	No	Pain	0	1	29	42
+U115A8O	27	Control_Tooth	NA	NA	4	h10	Female	25	No	0	No	Non-smooking	No	No	No	No	Pain on probing	0	0	52	36
+U115A8O1	18	Deep_Caries	Occlusal_Surface	Enamel_Layer	4	h10	Female	25	No	0	No	Non-smooking	No	No	No	No	Pain on probing	0	0	52	36
+U115A8O2	18	Deep_Caries	Occlusal_Surface	Dentin_Layer	4	h10	Female	25	No	0	No	Non-smooking	No	No	No	No	Pain on probing	0	0	52	36
+U116B8B	17	Control_Tooth	NA	NA	NA	h11	Female	25	No	0	No	Non-smooking	No	Yes	No	No	Transient sensitivity	2	0	40	24
+U116B8B1	28	Deep_Caries	Buccal_Surface	Enamel_Layer	NA	h11	Female	25	No	0	No	Non-smooking	No	Yes	No	No	Transient sensitivity	2	0	40	24
+U116B8B2	28	Deep_Caries	Buccal_Surface	Dentin_Layer	NA	h11	Female	25	No	0	No	Non-smooking	No	Yes	No	No	Transient sensitivity	2	0	40	24
+U116B8B3	28	Deep_Caries	Buccal_Surface	Near_Pulp_Layer	NA	h11	Female	25	No	0	No	Non-smooking	No	Yes	No	No	Transient sensitivity	2	0	40	24
+U118B8O	17	Control_Tooth	NA	NA	1	h12	Female	25	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	80	69
+U118B8O1	28	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	1	h12	Female	25	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	80	69
+U118B8O2	28	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	1	h12	Female	25	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	80	69
+U118B8O3	28	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	1	h12	Female	25	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	80	69
+U118B8O4	28	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	1	h12	Female	25	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	80	69
+U119D8O	37	Control_Tooth	NA	NA	5	h13	Male	39	No	0	No	Smooking	Yes	Yes	Yes	No	Pain on probing	2	0	51	17
+U119D8O1	48	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	5	h13	Male	39	No	0	No	Smooking	Yes	Yes	Yes	No	Pain on probing	2	0	51	17
+U119D8O2	48	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	5	h13	Male	39	No	0	No	Smooking	Yes	Yes	Yes	No	Pain on probing	2	0	51	17
+U119D8O3	48	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	5	h13	Male	39	No	0	No	Smooking	Yes	Yes	Yes	No	Pain on probing	2	0	51	17
+U119D8O4	48	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	5	h13	Male	39	No	0	No	Smooking	Yes	Yes	Yes	No	Pain on probing	2	0	51	17
+U11A8O	27	Control_Tooth	NA	NA	5	h14	Female	48	No	0	No	Non-smooking	Yes	Yes	Yes	No	No response	Sensitive	0	76	35
+U11A8O1	18	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	5	h14	Female	48	No	0	No	Non-smooking	Yes	Yes	Yes	No	No response	Sensitive	0	76	35
+U11A8O2	18	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	5	h14	Female	48	No	0	No	Non-smooking	Yes	Yes	Yes	No	No response	Sensitive	0	76	35
+U11A8O3	18	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	5	h14	Female	48	No	0	No	Non-smooking	Yes	Yes	Yes	No	No response	Sensitive	0	76	35
+U11A8O4	18	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	5	h14	Female	48	No	0	No	Non-smooking	Yes	Yes	Yes	No	No response	Sensitive	0	76	35
+U12A8O	26	Control_Tooth	NA	NA	1	h15	Female	35	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	2	0	22	11
+U12A8O1	17	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	1	h15	Female	35	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	2	0	22	11
+U12A8O2	17	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	1	h15	Female	35	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	2	0	22	11
+U12A8O3	17	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	1	h15	Female	35	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	2	0	22	11
+U12A8O4	17	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	1	h15	Female	35	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	2	0	22	11
+U14A8O	27	Control_Tooth	NA	NA	2	h16	Female	40	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	None	1	63	32
+U14A8O1	18	Deep_Caries	Occlusal_Surface	Enamel_Layer	2	h16	Female	40	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	None	1	63	32
+U14A8O2	18	Deep_Caries	Occlusal_Surface	Dentin_Layer	2	h16	Female	40	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	None	1	63	32
+U14A8O3	18	Deep_Caries	Occlusal_Surface	Near_Pulp_Layer	2	h16	Female	40	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	None	1	63	32
+U14A8O4	18	Deep_Caries	Occlusal_Surface	Pulp_Layer	2	h16	Female	40	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	None	1	63	32
+U15C8O	46	Control_Tooth	NA	NA	NA	h17	Male	53	No	0	No	Smooking	Yes	Yes	Yes	2天	Pain	2	1	NA	NA
+U15C8O1	38	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	NA	h17	Male	53	No	0	No	Smooking	Yes	Yes	Yes	2天	Pain	2	1	NA	NA
+U15C8O2	38	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	NA	h17	Male	53	No	0	No	Smooking	Yes	Yes	Yes	2天	Pain	2	1	NA	NA
+U15C8O3	38	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	NA	h17	Male	53	No	0	No	Smooking	Yes	Yes	Yes	2天	Pain	2	1	NA	NA
+U15C8O4	38	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	NA	h17	Male	53	No	0	No	Smooking	Yes	Yes	Yes	2天	Pain	2	1	NA	NA
+U25C8O	45	Control_Tooth	NA	NA	12	h18	Female	34	No	0	No	Non-smooking	Yes	Yes	Yes	No	Lingering pain	2	0	12	30
+U25C8O1	38	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	12	h18	Female	34	No	0	No	Non-smooking	Yes	Yes	Yes	No	Lingering pain	2	0	12	30
+U25C8O2	38	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	12	h18	Female	34	No	0	No	Non-smooking	Yes	Yes	Yes	No	Lingering pain	2	0	12	30
+U25C8O3	38	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	12	h18	Female	34	No	0	No	Non-smooking	Yes	Yes	Yes	No	Lingering pain	2	0	12	30
+U30A8O	27	Control_Tooth	NA	NA	7	h19	Female 	46	No	0	No	Non-smooking	No	No	No	No	Pain	0	0	46	38
+U30A8O1	18	Deep_Caries	Occlusal_Surface	Enamel_Layer	7	h19	Female 	46	No	0	No	Non-smooking	No	No	No	No	Pain	0	0	46	38
+U30A8O2	18	Deep_Caries	Occlusal_Surface	Dentin_Layer	7	h19	Female 	46	No	0	No	Non-smooking	No	No	No	No	Pain	0	0	46	38
+U30A8O3	18	Deep_Caries	Occlusal_Surface	Near_Pulp_Layer	7	h19	Female 	46	No	0	No	Non-smooking	No	No	No	No	Pain	0	0	46	38
+U30A8O4	18	Deep_Caries	Occlusal_Surface	Pulp_Layer	7	h19	Female 	46	No	0	No	Non-smooking	No	No	No	No	Pain	0	0	46	38
+U33A8O	27	Control_Tooth	NA	NA	2	h20	Female	49	No	1	No	Non-smooking	Yes	Yes	Yes	No	No response	0	0	75	20
+U33A8O1	18	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	2	h20	Female	49	No	1	No	Non-smooking	Yes	Yes	Yes	No	No response	0	0	75	20
+U33A8O2	18	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	2	h20	Female	49	No	1	No	Non-smooking	Yes	Yes	Yes	No	No response	0	0	75	20
+U33A8O3	18	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	2	h20	Female	49	No	1	No	Non-smooking	Yes	Yes	Yes	No	No response	0	0	75	20
+U33A8O4	18	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	2	h20	Female	49	No	1	No	Non-smooking	Yes	Yes	Yes	No	No response	0	0	75	20
+U34B8O	28	Control_Tooth	NA	NA	3	h21	Female	29	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	0	28	30
+U35C8O1	38	Reversible_Pulpitis	Occlusal_Surface	Enamel_Layer	3	h21	Female	29	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	0	28	30
+U35C8O2	38	Reversible_Pulpitis	Occlusal_Surface	Dentin_Layer	3	h21	Female	29	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	0	28	30
+U35C8O3	38	Reversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	3	h21	Female	29	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	0	28	30
+U35C8O4	38	Reversible_Pulpitis	Occlusal_Surface	Pulp_Layer	3	h21	Female	29	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	0	28	30
+U40A8O1	18	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	2	h22	Male	49	No	0	No	Non-smooking	Yes	Yes	No	No	No response	0	0	27	66
+U40A8O2	18	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	2	h22	Male	49	No	0	No	Non-smooking	Yes	Yes	No	No	No response	0	0	27	66
+U40A8O3	18	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	2	h22	Male	49	No	0	No	Non-smooking	Yes	Yes	No	No	No response	0	0	27	66
+U40A8O4	18	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	2	h22	Male	49	No	0	No	Non-smooking	Yes	Yes	No	No	No response	0	0	27	66
+U44A8O	28	Control_Tooth	NA	NA	3	h23	Female	35	Yes	0	No	Non-smooking	Yes	Yes	Yes	No	No response	0	0	80	80
+U44A8O1	18	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	3	h23	Female	35	Yes	0	No	Non-smooking	Yes	Yes	Yes	No	No response	0	0	80	80
+U44A8O2	18	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	3	h23	Female	35	Yes	0	No	Non-smooking	Yes	Yes	Yes	No	No response	0	0	80	80
+U44A8O3	18	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	3	h23	Female	35	Yes	0	No	Non-smooking	Yes	Yes	Yes	No	No response	0	0	80	80
+U44A8O4	18	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	3	h23	Female	35	Yes	0	No	Non-smooking	Yes	Yes	Yes	No	No response	0	0	80	80
+U48A8O	27	Control_Tooth	NA	NA	4	h24	Female	23	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	80	47
+U48A8O1	18	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	4	h24	Female	23	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	80	47
+U48A8O2	18	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	4	h24	Female	23	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	80	47
+U48A8O4	18	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	4	h24	Female	23	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	80	47
+U49B8O	17	Control_Tooth	NA	NA	6	h25	Female	23	No	0	No	Non-smooking	Yes	Yes	Yes	No	Transient sensitivity	0	0	55	41
+U49B8O1	28	Reversible_Pulpitis	Occlusal_Surface	Enamel_Layer	6	h25	Female	23	No	0	No	Non-smooking	Yes	Yes	Yes	No	Transient sensitivity	0	0	55	41
+U49B8O2	28	Reversible_Pulpitis	Occlusal_Surface	Dentin_Layer	6	h25	Female	23	No	0	No	Non-smooking	Yes	Yes	Yes	No	Transient sensitivity	0	0	55	41
+U49B8O3	28	Reversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	6	h25	Female	23	No	0	No	Non-smooking	Yes	Yes	Yes	No	Transient sensitivity	0	0	55	41
+U49B8O4	28	Reversible_Pulpitis	Occlusal_Surface	Pulp_Layer	6	h25	Female	23	No	0	No	Non-smooking	Yes	Yes	Yes	No	Transient sensitivity	0	0	55	41
+U50A8O	27	Control_Tooth	NA	NA	2	h26	Female	26	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	65	38
+U50A8O1	18	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	2	h26	Female	26	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	65	38
+U50A8O2	18	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	2	h26	Female	26	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	65	38
+U51A8O	27	Control_Tooth	NA	NA	NA	h27	Male	27	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	76	36
+U51A8O1	18	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	NA	h27	Male	27	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	76	36
+U51A8O2	18	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	NA	h27	Male	27	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	76	36
+U51A8O3	18	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	NA	h27	Male	27	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	76	36
+U51A8O4	18	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	NA	h27	Male	27	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	1	76	36
+U54B8O	17	Control_Tooth	NA	NA	10	h28	Female	22	No	0	No	Non-smooking	No	Yes	No	No	Pain on probing	2	0	35	27
+U54B8O1	28	Deep_Caries	Occlusal_Surface	Enamel_Layer	10	h28	Female	22	No	0	No	Non-smooking	No	Yes	No	No	Pain on probing	2	0	35	27
+U54B8O2	28	Deep_Caries	Occlusal_Surface	Dentin_Layer	10	h28	Female	22	No	0	No	Non-smooking	No	Yes	No	No	Pain on probing	2	0	35	27
+U54B8O4	28	Deep_Caries	Occlusal_Surface	Pulp_Layer	10	h28	Female	22	No	0	No	Non-smooking	No	Yes	No	No	Pain on probing	2	0	35	27
+U55C8O	47	Control_Tooth	NA	NA	20	h29	Female	51	No	0	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	0	0	12	6
+U55C8O1	38	Deep_Caries	Occlusal_Surface	Enamel_Layer	20	h29	Female	51	No	0	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	0	0	12	6
+U55C8O4	38	Deep_Caries	Occlusal_Surface	Pulp_Layer	20	h29	Female	51	No	0	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	0	0	12	6
+U56A8O	27	Control_Tooth	NA	NA	NA	h30	Male	22	No	1	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	2	0	55	80
+U56A8O1	18	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	NA	h30	Male	22	No	1	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	2	0	55	80
+U56A8O2	18	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	NA	h30	Male	22	No	1	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	2	0	55	80
+U56A8O3	18	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	NA	h30	Male	22	No	1	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	2	0	55	80
+U56A8O4	18	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	NA	h30	Male	22	No	1	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	2	0	55	80
+U57B8O	16	Control_Tooth	NA	NA	NA	h31	Female	31	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	0	0	24	80
+U57B8O1	28	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	NA	h31	Female	31	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	0	0	24	80
+U57B8O2	28	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	NA	h31	Female	31	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	0	0	24	80
+U57B8O3	28	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	NA	h31	Female	31	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	0	0	24	80
+U57B8O4	28	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	NA	h31	Female	31	No	0	No	Non-smooking	Yes	Yes	Yes	No	Delayed response	0	0	24	80
+U61A8O	27	Control_Tooth	NA	NA	NA	h32	Female	49	No	0	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	1	1	61	53
+U61A8O1	18	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	NA	h32	Female	49	No	0	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	1	1	61	53
+U61A8O2	18	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	NA	h32	Female	49	No	0	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	1	1	61	53
+U61A8O4	18	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	NA	h32	Female	49	No	0	No	Non-smooking	Yes	Yes	Yes	No	Same as control tooth	1	1	61	53
+U65B8O	28	Control_Tooth	NA	NA	2	h33	Female	34	No	0	No	Non-smooking	NA	NA	NA	NA	Same as control tooth	0	0	21	21
+U66C8O1	38	Deep_Caries	Occlusal_Surface	Enamel_Layer	2	h33	Female	34	No	0	No	Non-smooking	NA	NA	NA	NA	Same as control tooth	0	0	21	21
+U66C8O2	38	Deep_Caries	Occlusal_Surface	Dentin_Layer	2	h33	Female	34	No	0	No	Non-smooking	NA	NA	NA	NA	Same as control tooth	0	0	21	21
+U70A8O	27	Control_Tooth	NA	NA	NA	h34	Female	26	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	42	44
+U70A8O1	18	Deep_Caries	Occlusal_Surface	Enamel_Layer	NA	h34	Female	26	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	42	44
+U70A8O2	18	Deep_Caries	Occlusal_Surface	Dentin_Layer	NA	h34	Female	26	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	42	44
+U72B8D	16	Control_Tooth	NA	NA	2	h35	Female	25	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	2	0	33	59
+U72B8D1	28	Deep_Caries	Distal	Enamel_Layer	2	h35	Female	25	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	2	0	33	59
+U72B8D2	28	Deep_Caries	Distal	Dentin_Layer	2	h35	Female	25	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	2	0	33	59
+U72B8D3	28	Deep_Caries	Distal	Near_Pulp_Layer	2	h35	Female	25	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	2	0	33	59
+U73D8O	37	Control_Tooth	NA	NA	6	h36	Female	71	No	0	No	Smooking	Yes	Yes	Yes	No	Same as control tooth	2	0	65	63
+U73D8O1	48	Reversible_Pulpitis	Occlusal_Surface	Enamel_Layer	6	h36	Female	71	No	0	No	Smooking	Yes	Yes	Yes	No	Same as control tooth	2	0	65	63
+U73D8O2	48	Reversible_Pulpitis	Occlusal_Surface	Dentin_Layer	6	h36	Female	71	No	0	No	Smooking	Yes	Yes	Yes	No	Same as control tooth	2	0	65	63
+U73D8O3	48	Reversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	6	h36	Female	71	No	0	No	Smooking	Yes	Yes	Yes	No	Same as control tooth	2	0	65	63
+U73D8O4	48	Reversible_Pulpitis	Occlusal_Surface	Pulp_Layer	6	h36	Female	71	No	0	No	Smooking	Yes	Yes	Yes	No	Same as control tooth	2	0	65	63
+U74B8O	17	Control_Tooth	NA	NA	7	h37	Male 	35	No	0	No	Smooking	Yes	Yes	Yes	No	Pain	2	1	19	30
+U74B8O1	28	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	7	h37	Male 	35	No	0	No	Smooking	Yes	Yes	Yes	No	Pain	2	1	19	30
+U74B8O2	28	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	7	h37	Male 	35	No	0	No	Smooking	Yes	Yes	Yes	No	Pain	2	1	19	30
+U74B8O3	28	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	7	h37	Male 	35	No	0	No	Smooking	Yes	Yes	Yes	No	Pain	2	1	19	30
+U74B8O4	28	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	7	h37	Male 	35	No	0	No	Smooking	Yes	Yes	Yes	No	Pain	2	1	19	30
+U75B8O	17	Control_Tooth	NA	NA	NA	h38	Female	26	No	0	No	Non-smooking	No	Yes	No	No	Pain on probing	2	0	57	45
+U75B8O1	28	Deep_Caries	Occlusal_Surface	Enamel_Layer	NA	h38	Female	26	No	0	No	Non-smooking	No	Yes	No	No	Pain on probing	2	0	57	45
+U76A8B	27	Control_Tooth	NA	NA	3	h39	Female	31	No	0	No	Non-smooking	No	Yes	No	No	Pain	0	1	18	23
+U76A8B1	18	Irreversible_Pulpitis	Buccal_Surface	Enamel_Layer	3	h39	Female	31	No	0	No	Non-smooking	No	Yes	No	No	Pain	0	1	18	23
+U76A8B2	18	Irreversible_Pulpitis	Buccal_Surface	Dentin_Layer	3	h39	Female	31	No	0	No	Non-smooking	No	Yes	No	No	Pain	0	1	18	23
+U76A8B3	18	Irreversible_Pulpitis	Buccal_Surface	Near_Pulp_Layer	3	h39	Female	31	No	0	No	Non-smooking	No	Yes	No	No	Pain	0	1	18	23
+U76A8B4	18	Irreversible_Pulpitis	Buccal_Surface	Pulp_Layer	3	h39	Female	31	No	0	No	Non-smooking	No	Yes	No	No	Pain	0	1	18	23
+U77D8M	38	Control_Tooth	NA	NA	6	h40	Female	39	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	0	0	37	43
+U77D8M1	48	Irreversible_Pulpitis	Mesial	Enamel_Layer	6	h40	Female	39	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	0	0	37	43
+U77D8M2	48	Irreversible_Pulpitis	Mesial	Dentin_Layer	6	h40	Female	39	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	0	0	37	43
+U77D8M3	48	Irreversible_Pulpitis	Mesial	Near_Pulp_Layer	6	h40	Female	39	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	0	0	37	43
+U77D8M4	48	Irreversible_Pulpitis	Mesial	Pulp_Layer	6	h40	Female	39	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	0	0	37	43
+U78B8O	17	Control_Tooth	NA	NA	NA	h41	Female	23	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	Sensitive	0	80	24
+U78B8O1	28	Deep_Caries	Occlusal_Surface	Enamel_Layer	NA	h41	Female	23	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	Sensitive	0	80	24
+U78B8O2	28	Deep_Caries	Occlusal_Surface	Dentin_Layer	NA	h41	Female	23	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	Sensitive	0	80	24
+U79A8O	27	Control_Tooth	NA	NA	7	h42	Male	22	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	2	0	36	33
+U79A8O1	18	Deep_Caries	Occlusal_Surface	Enamel_Layer	7	h42	Male	22	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	2	0	36	33
+U79A8O2	18	Deep_Caries	Occlusal_Surface	Dentin_Layer	7	h42	Male	22	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	2	0	36	33
+U79A8O3	18	Deep_Caries	Occlusal_Surface	Near_Pulp_Layer	7	h42	Male	22	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	2	0	36	33
+U80B8O1	28	Deep_Caries	Occlusal_Surface	Enamel_Layer	7	h42	Male	22	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	56	34
+U80B8O2	28	Deep_Caries	Occlusal_Surface	Dentin_Layer	7	h42	Male	22	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	56	34
+U80B8O3	28	Deep_Caries	Occlusal_Surface	Near_Pulp_Layer	7	h42	Male	22	No	0	No	Non-smooking	No	No	No	No	Same as control tooth	0	0	56	34
+U84B8O	17	Control_Tooth	NA	NA	NA	h43	Female	21	No	0	No	Non-smooking	No	Yes	No	No	Pain	2	0	30	43
+U84B8O1	28	Reversible_Pulpitis	Occlusal_Surface	Enamel_Layer	NA	h43	Female	21	No	0	No	Non-smooking	No	Yes	No	No	Pain	2	0	30	43
+U84B8O2	28	Reversible_Pulpitis	Occlusal_Surface	Dentin_Layer	NA	h43	Female	21	No	0	No	Non-smooking	No	Yes	No	No	Pain	2	0	30	43
+U84B8O3	28	Reversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	NA	h43	Female	21	No	0	No	Non-smooking	No	Yes	No	No	Pain	2	0	30	43
+U84B8O4	28	Reversible_Pulpitis	Occlusal_Surface	Pulp_Layer	NA	h43	Female	21	No	0	No	Non-smooking	No	Yes	No	No	Pain	2	0	30	43
+U87D8O	37	Control_Tooth	NA	NA	10	h44	Female	20	No	0	No	Non-smooking	No	Sensitivity to sweets and acids 	No	No	Same as control tooth	Sensitive	0	74	60
+U87D8O1	48	Deep_Caries	Occlusal_Surface	Enamel_Layer	10	h44	Female	20	No	0	No	Non-smooking	No	Sensitivity to sweets and acids 	No	No	Same as control tooth	Sensitive	0	74	60
+U87D8O2	48	Deep_Caries	Occlusal_Surface	Dentin_Layer	10	h44	Female	20	No	0	No	Non-smooking	No	Sensitivity to sweets and acids 	No	No	Same as control tooth	Sensitive	0	74	60
+U88B8B	17	Control_Tooth	NA	NA	5	h45	Female	30	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	0	1	23	20
+U88B8B1	28	Irreversible_Pulpitis	Buccal_Surface	Enamel_Layer	5	h45	Female	30	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	0	1	23	20
+U88B8B2	28	Irreversible_Pulpitis	Buccal_Surface	Dentin_Layer	5	h45	Female	30	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	0	1	23	20
+U88B8B3	28	Irreversible_Pulpitis	Buccal_Surface	Near_Pulp_Layer	5	h45	Female	30	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	0	1	23	20
+U88B8B4	28	Irreversible_Pulpitis	Buccal_Surface	Pulp_Layer	5	h45	Female	30	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	0	1	23	20
+U94D8O	36	Control_Tooth	NA	NA	4	h46	Female	29	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	0	13	15
+U94D8O1	48	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	4	h46	Female	29	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	0	13	15
+U94D8O2	48	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	4	h46	Female	29	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	0	13	15
+U94D8O3	48	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	4	h46	Female	29	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	0	13	15
+U94D8O4	48	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	4	h46	Female	29	No	0	No	Non-smooking	Yes	Yes	Yes	No	Pain	2	0	13	15
+U95C8O	48	Control_Tooth	NA	NA	9	h47	Male	52	No	0	Yes	Smooking	Yes	Yes	Yes	Yes	Same as control tooth	0	1	64	70
+U95C8O1	38	Irreversible_Pulpitis	Occlusal_Surface	Enamel_Layer	9	h47	Male	52	No	0	Yes	Smooking	Yes	Yes	Yes	Yes	Same as control tooth	0	1	64	70
+U95C8O2	38	Irreversible_Pulpitis	Occlusal_Surface	Dentin_Layer	9	h47	Male	52	No	0	Yes	Smooking	Yes	Yes	Yes	Yes	Same as control tooth	0	1	64	70
+U95C8O3	38	Irreversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	9	h47	Male	52	No	0	Yes	Smooking	Yes	Yes	Yes	Yes	Same as control tooth	0	1	64	70
+U95C8O4	38	Irreversible_Pulpitis	Occlusal_Surface	Pulp_Layer	9	h47	Male	52	No	0	Yes	Smooking	Yes	Yes	Yes	Yes	Same as control tooth	0	1	64	70
+U97A8O	26	Control_Tooth	NA	NA	7	h48	Male	24	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	2	0	28	30
+U97A8O1	18	Reversible_Pulpitis	Occlusal_Surface	Enamel_Layer	7	h48	Male	24	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	2	0	28	30
+U97A8O2	18	Reversible_Pulpitis	Occlusal_Surface	Dentin_Layer	7	h48	Male	24	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	2	0	28	30
+U97A8O3	18	Reversible_Pulpitis	Occlusal_Surface	Near_Pulp_Layer	7	h48	Male	24	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	2	0	28	30
+U97A8O4	18	Reversible_Pulpitis	Occlusal_Surface	Pulp_Layer	7	h48	Male	24	No	0	No	Non-smooking	No	No	No	No	Transient sensitivity	2	0	28	30
